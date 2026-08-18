@@ -1,20 +1,49 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import { RootStackParamList } from './src/types/navigation';
+import HomeScreen from './src/screens/HomeScreen';
+import GrupoDetalleScreen from './src/screens/GrupoDetalleScreen';
+import TablaAsistenciaScreen from './src/screens/TablaAsistenciaScreen';
 
-export default function App() {
+const Stack = createNativeStackNavigator<RootStackParamList>();
+
+function Navegacion() {
+  const { colors, esOscuro } = useTheme();
+  const temaNav = {
+    ...(esOscuro ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(esOscuro ? DarkTheme.colors : DefaultTheme.colors),
+      background: colors.fondo,
+      card: colors.tarjeta,
+      text: colors.texto,
+      border: colors.borde,
+      primary: colors.primario,
+    },
+  };
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer theme={temaNav}>
+      <Stack.Navigator
+        screenOptions={{
+          headerStyle: { backgroundColor: colors.tarjeta },
+          headerTintColor: colors.texto,
+        }}
+      >
+        <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Pase de lista' }} />
+        <Stack.Screen name="GrupoDetalle" component={GrupoDetalleScreen} options={{ title: 'Grupo' }} />
+        <Stack.Screen name="TablaAsistencia" component={TablaAsistenciaScreen} options={{ title: 'Tabla de asistencia' }} />
+      </Stack.Navigator>
+      <StatusBar style={esOscuro ? 'light' : 'dark'} />
+    </NavigationContainer>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+  return (
+    <ThemeProvider>
+      <Navegacion />
+    </ThemeProvider>
+  );
+}
