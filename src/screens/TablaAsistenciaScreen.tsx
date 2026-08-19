@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
@@ -16,6 +17,7 @@ const ANCHO_CELDA = 64;
 export default function TablaAsistenciaScreen({ route }: Props) {
   const { grupoId, grupoNombre } = route.params;
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => crearEstilos(colors), [colors]);
   const [tabla, setTabla] = useState<TablaAsistencia | null>(null);
   const [exportando, setExportando] = useState(false);
@@ -38,18 +40,18 @@ export default function TablaAsistenciaScreen({ route }: Props) {
     }
   }
 
-  if (!tabla) return <View style={styles.container} />;
+  if (!tabla) return <View style={[styles.container, { paddingBottom: 12 + insets.bottom }]} />;
 
   if (tabla.fechas.length === 0) {
     return (
-      <View style={styles.container}>
+      <View style={[styles.container, { paddingBottom: 12 + insets.bottom }]}>
         <Text style={styles.vacio}>Todavía no hay asistencias registradas para este grupo.</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { paddingBottom: 12 + insets.bottom }]}>
       {/* ponytail: una sola tabla con scroll horizontal+vertical, sin columna fija;
           alcanza para grupos de tamaño normal, congelar columna si se vuelve molesto. */}
       <ScrollView horizontal>

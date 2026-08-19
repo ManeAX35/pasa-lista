@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
@@ -13,6 +14,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export default function HomeScreen({ navigation }: Props) {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => crearEstilos(colors), [colors]);
   const [grupos, setGrupos] = useState<Grupo[]>([]);
   const [modalVisible, setModalVisible] = useState(false);
@@ -28,7 +30,7 @@ export default function HomeScreen({ navigation }: Props) {
       <FlatList
         data={grupos}
         keyExtractor={(g) => String(g.id)}
-        contentContainerStyle={styles.lista}
+        contentContainerStyle={[styles.lista, { paddingBottom: insets.bottom + 88 }]}
         ListEmptyComponent={<Text style={styles.vacio}>Sin grupos todavía. Crea uno con el botón +.</Text>}
         renderItem={({ item }) => (
           <TouchableOpacity
@@ -39,7 +41,10 @@ export default function HomeScreen({ navigation }: Props) {
           </TouchableOpacity>
         )}
       />
-      <TouchableOpacity style={styles.fab} onPress={() => setModalVisible(true)}>
+      <TouchableOpacity
+        style={[styles.fab, { bottom: 24 + insets.bottom }]}
+        onPress={() => setModalVisible(true)}
+      >
         <Text style={styles.fabTexto}>+</Text>
       </TouchableOpacity>
       <CrearGrupoModal
@@ -71,7 +76,6 @@ function crearEstilos(colors: Paleta) {
     fab: {
       position: 'absolute',
       right: 20,
-      bottom: 24,
       width: 56,
       height: 56,
       borderRadius: 28,

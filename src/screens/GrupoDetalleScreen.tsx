@@ -1,5 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types/navigation';
@@ -16,6 +17,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'GrupoDetalle'>;
 export default function GrupoDetalleScreen({ route, navigation }: Props) {
   const { grupoId, grupoNombre } = route.params;
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const styles = useMemo(() => crearEstilos(colors), [colors]);
   const [alumnos, setAlumnos] = useState<Alumno[]>([]);
   const [modalAgregar, setModalAgregar] = useState(false);
@@ -55,7 +57,7 @@ export default function GrupoDetalleScreen({ route, navigation }: Props) {
         )}
       />
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: 16 + insets.bottom }]}>
         <TouchableOpacity
           style={styles.botonSecundario}
           onPress={() => navigation.navigate('TablaAsistencia', { grupoId, grupoNombre })}
